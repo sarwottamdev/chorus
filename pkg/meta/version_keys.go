@@ -25,12 +25,13 @@ import (
 type versionKind string
 
 const (
-	payload versionKind = "p"
-	acl     versionKind = "a"
-	tags    versionKind = "t"
+	payload     versionKind = "p"
+	acl         versionKind = "a"
+	tags        versionKind = "t"
+	versioning  versionKind = "v"
 )
 
-var kinds = []versionKind{acl, payload, tags}
+var kinds = []versionKind{acl, payload, tags, versioning}
 
 // Version meta Redis schema:
 //

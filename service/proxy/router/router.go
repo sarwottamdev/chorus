@@ -109,6 +109,8 @@ func (r *s3Router) Route(req *http.Request) (resp *http.Response, taskList []tas
 	case s3.PutBucketAcl:
 		resp, storage, isApiErr, err = r.commonWrite(req)
 		task = &tasks.BucketSyncACLPayload{Bucket: bucket}
+	case s3.PutBucketVersioning:
+		resp, task, storage, isApiErr, err = r.putBucketVersioning(req)
 	case s3.PutObjectAcl:
 		resp, storage, isApiErr, err = r.commonWrite(req)
 		task = &tasks.ObjSyncACLPayload{Object: dom.Object{Bucket: bucket, Name: object, Version: objVer}}

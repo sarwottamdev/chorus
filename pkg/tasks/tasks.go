@@ -23,10 +23,11 @@ import (
 
 // A list of task types.
 const (
-	TypeBucketCreate   = "bucket:create"
-	TypeBucketDelete   = "bucket:delete"
-	TypeBucketSyncTags = "bucket:sync:tags"
-	TypeBucketSyncACL  = "bucket:sync:acl"
+	TypeBucketCreate        = "bucket:create"
+	TypeBucketDelete        = "bucket:delete"
+	TypeBucketSyncTags      = "bucket:sync:tags"
+	TypeBucketSyncACL       = "bucket:sync:acl"
+	TypeBucketSyncVersioning = "bucket:sync:versioning"
 
 	TypeObjectSync     = "object:sync"
 	TypeObjectSyncTags = "object:sync:tags"
@@ -64,10 +65,11 @@ const (
 )
 
 type TaskPayload interface {
-	BucketCreatePayload |
+		BucketCreatePayload |
 		BucketDeletePayload |
 		BucketSyncTagsPayload |
 		BucketSyncACLPayload |
+		BucketSyncVersioningPayload |
 		ObjectSyncPayload |
 		ObjSyncTagsPayload |
 		ObjSyncACLPayload |
@@ -148,6 +150,11 @@ type ObjSyncTagsPayload struct {
 }
 
 type BucketSyncACLPayload struct {
+	Bucket string
+	replicationID
+}
+
+type BucketSyncVersioningPayload struct {
 	Bucket string
 	replicationID
 }

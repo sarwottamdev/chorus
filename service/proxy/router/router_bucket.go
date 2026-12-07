@@ -92,3 +92,26 @@ func (r *s3Router) listBuckets(req *http.Request) (resp *http.Response, storage 
 	resp, isApiErr, err = client.Do(req)
 	return
 }
+
+func (r *s3Router) putBucketVersioning(req *http.Request) (resp *http.Response, task *tasks.BucketSyncVersioningPayload, storage string, isApiErr bool, err error) {
+	ctx := req.Context()
+	user := xctx.GetUser(ctx)
+	bucket := xctx.GetBucket(ctx)
+	storage = xctx.GetRoutingPolicy(ctx)
+
+	client, err := r.clients.AsS3(ctx, storage, user)
+	if err != nil {
+		return nil, nil, "", false, err
+	}
+
+	resp, isApiErr, err = client.Do(req)
+	if err != nil || isApiErr {
+		return
+	}
+
+	task = &tasks.BucketSyncVersioningPayload{
+		Bucket: bucket,
+	}
+
+	return
+}
