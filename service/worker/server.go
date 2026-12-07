@@ -194,6 +194,7 @@ func Start(ctx context.Context, app dom.AppInfo, conf *Config) error {
 		mux.HandleFunc(tasks.TypeBucketDelete, workerSvc.HandleBucketDelete)
 		mux.HandleFunc(tasks.TypeBucketSyncTags, workerSvc.HandleBucketTags)
 		mux.HandleFunc(tasks.TypeBucketSyncACL, workerSvc.HandleBucketACL)
+		mux.HandleFunc(tasks.TypeBucketSyncVersioning, workerSvc.HandleBucketVersioning)
 		mux.HandleFunc(tasks.TypeObjectSync, workerSvc.HandleObjectSync)
 		mux.HandleFunc(tasks.TypeObjectSyncTags, workerSvc.HandleObjectTags)
 		mux.HandleFunc(tasks.TypeObjectSyncACL, workerSvc.HandleObjectACL)

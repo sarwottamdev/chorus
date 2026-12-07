@@ -93,6 +93,11 @@ type VersionService interface {
 	GetBucketTags(ctx context.Context, replID entity.UniversalReplicationID, bucket string) (Version, error)
 	IncrementBucketTags(ctx context.Context, replID entity.UniversalReplicationID, bucket string, dest Destination) (int, error)
 	UpdateBucketTagsIfGreater(ctx context.Context, replID entity.UniversalReplicationID, bucket string, dest Destination, version int) error
+
+	GetBucketVersioning(ctx context.Context, replID entity.UniversalReplicationID, bucket string) (Version, error)
+	IncrementBucketVersioning(ctx context.Context, replID entity.UniversalReplicationID, bucket string, dest Destination) (int, error)
+	UpdateBucketVersioningIfGreater(ctx context.Context, replID entity.UniversalReplicationID, bucket string, dest Destination, version int) error
+	DeleteBucketVersioning(ctx context.Context, replID entity.UniversalReplicationID, bucket string) error
 }
 
 func NewVersionService(client redis.UniversalClient) VersionService {
@@ -237,6 +242,34 @@ func (s *versionSvc) UpdateBucketTagsIfGreater(ctx context.Context, replID entit
 		return err
 	}
 	return s.setDestIfGreater(ctx, replID, keys, dest, version)
+}
+
+func (s *versionSvc) GetBucketVersioning(ctx context.Context, replID entity.UniversalReplicationID, bucket string) (Version, error) {
+	return s.getBucketVersion(ctx, replID, bucket, versioning)
+}
+
+func (s *versionSvc) IncrementBucketVersioning(ctx context.Context, replID entity.UniversalReplicationID, bucket string, dest Destination) (int, error) {
+	keys, err := toRedisBucketKeys(replID, bucket, versioning)
+	if err != nil {
+		return 0, err
+	}
+	return s.incrementDest(ctx, replID, keys, dest)
+}
+
+func (s *versionSvc) UpdateBucketVersioningIfGreater(ctx context.Context, replID entity.UniversalReplicationID, bucket string, dest Destination, version int) error {
+	keys, err := toRedisBucketKeys(replID, bucket, versioning)
+	if err != nil {
+		return err
+	}
+	return s.setDestIfGreater(ctx, replID, keys, dest, version)
+}
+
+func (s *versionSvc) DeleteBucketVersioning(ctx context.Context, replID entity.UniversalReplicationID, bucket string) error {
+	key, fields, err := allRedisBucketKeys(replID, bucket)
+	if err != nil {
+		return err
+	}
+	return s.client.HDel(ctx, key, fields...).Err()
 }
 
 // luaDelKeysWithPrefix - server side scan and delete keys with given key prefix
